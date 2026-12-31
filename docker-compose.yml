@@ -1,0 +1,35 @@
+# One command starts everything: docker compose up --build
+services:
+  mlflow:                      # tracking server + model registry
+    build: .
+    image: internship-mlops
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+      --allowed-hosts "mlflow:5000,localhost:*,127.0.0.1:*"
+    ports: ["5001:5000"]
+    volumes: ["mlflow-data:/mlflow"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      retries: 30
+
+  trainer:                     # runs the pipeline once, then exits
+    image: internship-mlops
+    command: python pipeline.py
+    environment: {MLFLOW_TRACKING_URI: "http://mlflow:5000"}
+    volumes: ["./data:/app/data", "./reports:/app/reports"]
+    depends_on:
+      mlflow: {condition: service_healthy}
+
+  api:                         # web app, starts after training succeeds
+    image: internship-mlops
+    environment: {MLFLOW_TRACKING_URI: "http://mlflow:5000"}
+    volumes: ["./data:/app/data", "./reports:/app/reports", "./logs:/app/logs"]
+    ports: ["8000:8000"]
+    depends_on:
+      trainer: {condition: service_completed_successfully}
+
+volumes:
+  mlflow-data:

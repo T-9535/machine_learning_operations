@@ -1,0 +1,10 @@
+__pycache__
+*.pyc
+.venv
+venv
+mlflow.db
+mlruns
+data
+reports
+logs
+.git

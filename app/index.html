@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainable Internship Recommender</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px}
+ label{display:block;margin:8px 0 2px;font-size:14px}
+ input,select,button{width:100%;padding:8px;box-sizing:border-box;font-size:15px}
+ button{margin-top:14px;cursor:pointer}
+ .card{border:1px solid #ccc;border-radius:8px;padding:12px;margin-top:14px}
+ .up{color:#137333}.down{color:#b3261e}
+</style>
+</head>
+<body>
+<h1>Explainable Internship Recommender</h1>
+<form id="f">
+ <label>Skills (separate with ;)</label><input name="skills" value="python;sql;pandas;statistics">
+ <label>CGPA</label><input name="cgpa" type="number" step="0.01" min="0" max="10" value="8.2">
+ <label>Projects</label><input name="projects" type="number" min="0" value="3">
+ <label>Past internships</label><input name="past_internships" type="number" min="0" value="0">
+ <label>Certifications</label><input name="certifications" type="number" min="0" value="2">
+ <label>Area of interest</label>
+ <select name="interest"><option>Data Science</option><option>Web Development</option><option>AI/ML</option><option>Cloud/DevOps</option><option>Cybersecurity</option></select>
+ <label>Your city</label>
+ <select name="location"><option>Bengaluru</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+ <button>Recommend internships</button>
+</form>
+<div id="out"></div>
+<script>
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+document.getElementById("f").onsubmit=async ev=>{
+ ev.preventDefault();
+ const out=document.getElementById("out");out.textContent="Working...";
+ const res=await fetch("/recommend",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(Object.fromEntries(new FormData(ev.target)))});
+ const data=await res.json();
+ if(!res.ok){out.textContent=JSON.stringify(data.detail);return}
+ out.textContent="";out.append(el("p","Model version "+data.model_version));
+ for(const r of data.recommendations){
+  const c=el("div","","card");
+  c.append(el("h3",r.title+" - "+r.company+" ("+r.location+")"),
+           el("p","Shortlist score: "+r.score+"%"),
+           el("p","Skills to learn: "+(r.missing_skills.join(", ")||"none")));
+  const ul=el("ul");
+  for(const x of r.reasons.slice(0,4))
+   ul.append(el("li",x.feature+" = "+x.value+": "+(x.impact>0?"+":"")+x.impact+" points",x.impact>=0?"up":"down"));
+  c.append(el("b","Why this score"),ul);out.append(c);
+ }
+};
+</script>
+</body>
+</html>
