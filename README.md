@@ -111,3 +111,8 @@ all the points equals the final score.
 ## 9. Using real data
 
 Replace the files in `data/` keeping the same column names, then run the pipeline again.
+
+## Team and roles
+
+- **Tejaswini K** (`T-9535`): Built the initial MLOps pipeline (data ingestion, validation, feature engineering, MLflow experiment tracking and model registry, SHAP explainability, FastAPI app, drift monitoring, Docker setup, CI workflow, and initial tests) and merged PR #1.
+- **Vandana K** (`Vandanak12`): Added the duplicate student ID validation test (`test_duplicate_student_id_is_rejected`) and documented team roles in the README.
