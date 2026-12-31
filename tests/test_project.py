@@ -32,3 +32,10 @@ def test_drift_score():
     base = rng.normal(0, 1, 5000)
     assert psi(base, base) < 0.01
     assert psi(base, base + 2) > 0.25
+
+
+def test_duplicate_student_id_is_rejected():
+    students, internships, applications = generate(50, 20, 5)
+    students.loc[1, "student_id"] = students.loc[0, "student_id"]
+    with pytest.raises(ValueError, match="duplicate student_id"):
+        validate(students, internships, applications)
